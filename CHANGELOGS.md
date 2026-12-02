@@ -1,3 +1,6 @@
+Version 1.6.3
+- Fix possible 'NoSuchMethodError' crash on `getTexture()`
+
 Version 1.6.2
 ## For modders
 ### MagicBounty
