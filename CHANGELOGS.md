@@ -1,3 +1,9 @@
+Version 1.6.4
+## Bug Fixes
+### MagicBounty
+- Fixed neutralization bounties not giving their `job_item_reward` items when the target's flagship survived or retreated.
+- Fixed neutralization bounties giving their `job_item_reward` items when only the flagship was destroyed, before the bounty succeeded.
+
 Version 1.6.3
 - Fix possible 'NoSuchMethodError' crash on `getTexture()`
 

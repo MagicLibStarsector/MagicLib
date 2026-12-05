@@ -194,9 +194,7 @@ public final class MagicBountyBattleListener implements FleetEventListener {
                         break;
                     case Neutralization:
                     case Neutralisation:
-                        float fpPostFight = bountyFleet.getFleetPoints();
-
-                        if ((fpPostFight / bounty.getInitialBountyFleetPoints()) <= (1f / 3f)) {
+                        if (isFleetNeutralized(bountyFleet, bounty)) {
                             bounty.endBounty(new ActiveBounty.BountyResult.Succeeded(true));
                         }
 
@@ -226,6 +224,16 @@ public final class MagicBountyBattleListener implements FleetEventListener {
                 }
             }
         }
+    }
+
+    /**
+     * Whether a neutralization bounty's fleet is down to a third of its starting fleet points or less.
+     * This ends the bounty as succeeded, whether or not the flagship survived.
+     * {@link MagicBountyFleetEncounterContext} uses the same test to give the item rewards in that battle.
+     */
+    static boolean isFleetNeutralized(CampaignFleetAPI bountyFleet, ActiveBounty bounty) {
+        float fpPostFight = bountyFleet.getFleetPoints();
+        return (fpPostFight / bounty.getInitialBountyFleetPoints()) <= (1f / 3f);
     }
 
     /**

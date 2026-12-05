@@ -11,11 +11,17 @@ import com.fs.starfarer.api.loading.FighterWingSpecAPI;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.loading.VariantSource;
 import com.fs.starfarer.api.loading.WeaponSpecAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.util.Misc;
 
 import java.util.*;
 
 public class MagicBountyFleetEncounterContext extends FleetEncounterContext {
+    /**
+     * Set in the bounty fleet's memory once a bounty's item rewards were given, followed by the bounty key.
+     * The value is the bounty's creation timestamp, so a new bounty with the same key on the same fleet still gets its rewards.
+     */
+    private static final String ITEM_REWARDS_GIVEN_MEMKEY_PREFIX = "$MagicLib_Bounty_itemRewardsGiven_";
 
     /**
      * Ensures that recoverable ships are recoverable.
@@ -101,11 +107,14 @@ public class MagicBountyFleetEncounterContext extends FleetEncounterContext {
 
     /**
      * Adds specified loot to the drop when player defeats the flagship.
+     * For neutralization bounties, adds it when the bounty's fleet ends the battle at a third of its fleet points or less
+     * instead, which is when the bounty succeeds. Never adds it twice for the same bounty.
      */
     @Override
     protected void generatePlayerLoot(List<FleetMemberAPI> recoveredShips, boolean withCredits) {
         super.generatePlayerLoot(recoveredShips, withCredits);
         ActiveBounty bounty = null;
+        CampaignFleetAPI bountyFleet = null;
         MagicBountyCoordinator magicBountyCoordinator = MagicBountyCoordinator.getInstance();
 
         if (getLoser() == null) return;
@@ -114,6 +123,7 @@ public class MagicBountyFleetEncounterContext extends FleetEncounterContext {
             for (CampaignFleetAPI losingFleet : getBattle().getSnapshotSideFor(getLoser())) {
                 if (losingFleet.hasTag(key)) {
                     bounty = magicBountyCoordinator.getActiveBounty(key);
+                    bountyFleet = losingFleet;
                 }
             }
         }
@@ -123,18 +133,40 @@ public class MagicBountyFleetEncounterContext extends FleetEncounterContext {
             return;
         }
 
-        FleetMemberAPI bountyFlagship = null;
+        MagicBountyLoader.JobType jobType = bounty.getSpec().job_type;
 
-        for (FleetMemberAPI member : getLoser().getFleetData().getMembersListCopy()) {
-            if (Objects.equals(member.getId(), bounty.getFlagshipId())) {
-                bountyFlagship = member;
+        if (jobType == MagicBountyLoader.JobType.Neutralization || jobType == MagicBountyLoader.JobType.Neutralisation) {
+            // Neutralization succeeds when the bounty's fleet is down to a third of its fleet points, even if the flagship
+            // survived or retreated (MagicBountyBattleListener). Give the loot in that battle, not before.
+            if (!MagicBountyBattleListener.isFleetNeutralized(bountyFleet, bounty)) {
+                Global.getLogger(MagicBountyFleetEncounterContext.class).debug("MagicBounty battle happened but the fleet is still above a third of its fleet points, not giving loot.");
+                return;
+            }
+        } else {
+            FleetMemberAPI bountyFlagship = null;
+
+            for (FleetMemberAPI member : getLoser().getFleetData().getMembersListCopy()) {
+                if (Objects.equals(member.getId(), bounty.getFlagshipId())) {
+                    bountyFlagship = member;
+                }
+            }
+
+            if (bountyFlagship != null) {
+                Global.getLogger(MagicBountyFleetEncounterContext.class).debug("MagicBounty battle happened but flagship wasn't disabled, not giving loot.");
+                return;
             }
         }
 
-        if (bountyFlagship != null) {
-            Global.getLogger(MagicBountyFleetEncounterContext.class).debug("MagicBounty battle happened but flagship wasn't disabled, not giving loot.");
+        // A neutralized fleet's flagship can survive, and the player can fight it again. Don't give the loot twice.
+        MemoryAPI bountyFleetMemory = bountyFleet.getMemoryWithoutUpdate();
+        String itemRewardsGivenKey = ITEM_REWARDS_GIVEN_MEMKEY_PREFIX + bounty.getKey();
+
+        if (Objects.equals(bountyFleetMemory.get(itemRewardsGivenKey), bounty.getBountyCreatedTimestamp())) {
+            Global.getLogger(MagicBountyFleetEncounterContext.class).debug("MagicBounty loot was already given for this bounty, not giving it again.");
             return;
         }
+
+        bountyFleetMemory.set(itemRewardsGivenKey, bounty.getBountyCreatedTimestamp());
 
         // Add AI core if commander was an AI
         if (bounty.getSpec().target_aiCoreId != null) {

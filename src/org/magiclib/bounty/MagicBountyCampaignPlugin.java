@@ -23,11 +23,37 @@ public class MagicBountyCampaignPlugin extends BaseCampaignPlugin {
 
     @Override
     public PluginPick<InteractionDialogPlugin> pickInteractionDialogPlugin(SectorEntityToken interactionTarget) {
-        if (getBountyKeyForInteractionTarget(interactionTarget) != null) {
+        if (getBountyKeyForInteractionTarget(interactionTarget) != null
+                || isOpenNeutralizationBountyFleet(interactionTarget)) {
             return new PluginPick<InteractionDialogPlugin>(new MagicBountyFleetInteractionDialogPlugin(), PickPriority.MOD_SPECIFIC);
         } else {
             return super.pickInteractionDialogPlugin(interactionTarget);
         }
+    }
+
+    /**
+     * Whether the target is the fleet of a neutralization bounty that hasn't ended yet, even if its flagship is gone.
+     * The bounty succeeds once the fleet is down to a third of its fleet points, and {@link MagicBountyFleetEncounterContext}
+     * gives the item rewards in that battle. Without this, a fleet that lost its flagship earlier would get the
+     * game's default dialog and no item rewards.
+     */
+    private static boolean isOpenNeutralizationBountyFleet(SectorEntityToken interactionTarget) {
+        if (!(interactionTarget instanceof CampaignFleetAPI)) return false;
+
+        CampaignFleetAPI fleet = (CampaignFleetAPI) interactionTarget;
+
+        for (ActiveBounty bounty : MagicBountyCoordinator.getInstance().getActiveBounties().values()) {
+            MagicBountyLoader.JobType jobType = bounty.getSpec().job_type;
+
+            if (jobType != MagicBountyLoader.JobType.Neutralization && jobType != MagicBountyLoader.JobType.Neutralisation) continue;
+            if (bounty.getStage() != ActiveBounty.Stage.NotAccepted && bounty.getStage() != ActiveBounty.Stage.Accepted) continue;
+
+            if (fleet.hasTag(bounty.getKey())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
