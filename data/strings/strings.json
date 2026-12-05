@@ -35,6 +35,7 @@
     "conflictTxt1": "The ",
     "conflictTxt2": " hullmod has been removed due to the presence of the ",
     "conflictTxt3": " hullmod.",
+    "incompatible_with": "Incompatible with %s",
 
     #magic interferences
     "interferenceWarning": "WARNING",
