@@ -27,11 +27,18 @@ import java.util.*
  * @author S-Numan
  */
 class SectorTaskScheduler : EveryFrameScript {
-    init {
-        CombatTaskScheduler.onBattleStartSector.clear()
-    }
-
     companion object {
+        internal fun onGameLoad() {
+            CombatTaskScheduler.onBattleStartSector.clear()
+            runCallbacks(onGameLoad, "onGameLoad callback")
+        }
+        internal fun beforeGameSave() {
+            runCallbacks(beforeGameSave, "beforeGameSave callback")
+        }
+        internal fun afterGameSave() {
+            runCallbacks(afterGameSave, "afterGameSave callback")
+        }
+
         private var active: SectorTaskScheduler? = null
         internal fun setActive(value: SectorTaskScheduler?) {
             active = value
@@ -51,7 +58,6 @@ class SectorTaskScheduler : EveryFrameScript {
         internal fun savedStates(): MutableMap<String, TaskState> =
             Global.getSector().persistentData.getOrPut(PERSIST_KEY) { HashMap<String, TaskState>() } as MutableMap<String, TaskState>
 
-
         private fun resolveState(key: String, defaultTime: Long, interval: Long?): TaskState {
             if (key.isEmpty()) return TaskState("", defaultTime, interval) // unkeyed: not persisted
 
@@ -62,9 +68,7 @@ class SectorTaskScheduler : EveryFrameScript {
         }
 
         @JvmStatic
-        fun getSectorTasks(): List<TimedTask> {
-            return active?.sectorTimeQueue?.sorted() ?: emptyList()
-        }
+        fun getSectorTasks(): List<TimedTask> = active?.sectorTimeQueue?.sorted() ?: emptyList()
 
         /** Avoid having an action call this on itself, use [TaskHandle.cancel] if possible instead. */
         @JvmStatic
@@ -76,19 +80,22 @@ class SectorTaskScheduler : EveryFrameScript {
         }
 
         @JvmStatic
-        fun getOnPauseTasks(): Collection<Task> {
-            return active?.onPause?.toList() ?: emptyList()
-        }
+        fun getOnPauseTasks(): Collection<Task> = active?.onPause?.toList() ?: emptyList()
 
         @JvmStatic
-        fun getAfterPlayerBattleTasks(): Collection<Task> {
-            return active?.afterPlayerBattle?.toList() ?: emptyList()
-        }
+        fun getAfterPlayerBattleTasks(): Collection<Task> = active?.afterPlayerBattle?.toList() ?: emptyList()
 
         @JvmStatic
-        fun getAfterSectorExitTasks(): Collection<Task> {
-            return onSectorExit.toList()
-        }
+        fun getAfterSectorExitTasks(): Collection<Task> = onSectorExit.toList()
+
+        @JvmStatic
+        fun getOnGameLoadTasks(): Collection<Task> = onGameLoad.toList()
+
+        @JvmStatic
+        fun getBeforeGameSaveTasks(): Collection<Task> = beforeGameSave.toList()
+
+        @JvmStatic
+        fun getAfterGameSaveTasks(): Collection<Task> = afterGameSave.toList()
 
         /**
          * [CampaignClockAPI.getTimestamp] advances in fixed calendar milliseconds (86,400,000 per in-game day) regardless of how fast that day actually passes in real time.
@@ -240,6 +247,61 @@ class SectorTaskScheduler : EveryFrameScript {
 
             onSectorExit.add(task)
 
+            return handle
+        }
+
+        internal val onGameLoad = mutableListOf<Task>()
+        internal val beforeGameSave = mutableListOf<Task>()
+        internal val afterGameSave = mutableListOf<Task>()
+
+        /**
+         * Runs [action] on [BaseModPlugin.onGameLoad].
+         *
+         * If [repeat] is true, the task will be repeated on every game load.
+         *
+         * If [repeat] is false, the task will only run once.
+         *
+         * Does not persist in save file, however this will persist as long as the game is not closed.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun performOnGameLoad(repeat: Boolean = false, action: TaskSchedulerUtils.TaskAction): TaskHandle {
+            val handle = TaskHandle()
+            onGameLoad.add(Task(action = { action.run(handle) }, repeat = repeat, handle = handle))
+            return handle
+        }
+
+        /**
+         * Runs [action] on [BaseModPlugin.beforeGameSave].
+         *
+         * If [repeat] is true, the task will be repeated before every save.
+         *
+         * If [repeat] is false, the task will only run once.
+         *
+         * Does not persist in save file, however this will persist as long as the game is not closed.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun performBeforeGameSave(repeat: Boolean = false, action: TaskSchedulerUtils.TaskAction): TaskHandle {
+            val handle = TaskHandle()
+            beforeGameSave.add(Task(action = { action.run(handle) }, repeat = repeat, handle = handle))
+            return handle
+        }
+
+        /**
+         * Runs [action] on [BaseModPlugin.afterGameSave].
+         *
+         * If [repeat] is true, the task will be repeated after every successful save.
+         *
+         * If [repeat] is false, the task will only run once.
+         *
+         * Does not persist in save file, however this will persist as long as the game is not closed.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun performAfterGameSave(repeat: Boolean = false, action: TaskSchedulerUtils.TaskAction): TaskHandle {
+            val handle = TaskHandle()
+            afterGameSave.add(Task(action = { action.run(handle) }, repeat = repeat, handle = handle))
             return handle
         }
 

@@ -1,4 +1,7 @@
 Version 1.6.4
+## For modders
+### Miscellaneous
+- Added SectorTaskScheduler `performOnGameLoad`, `performBeforeGameSave` and `performAfterGameSave`.
 ## Bug Fixes
 ### MagicBounty
 - Fixed neutralization bounties not giving their `job_item_reward` items when the target's flagship survived or retreated.
