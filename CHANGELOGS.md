@@ -6,6 +6,8 @@ Version 1.6.4
 ### MagicBounty
 - Fixed neutralization bounties not giving their `job_item_reward` items when the target's flagship survived or retreated.
 - Fixed neutralization bounties giving their `job_item_reward` items when only the flagship was destroyed, before the bounty succeeded.
+### Miscellaneous
+- Fix possible crash on opening the fleet tab in a market when all submarkets were forbidden for the player to view.
 
 Version 1.6.3
 - Fix possible 'NoSuchMethodError' crash on `getTexture()`
