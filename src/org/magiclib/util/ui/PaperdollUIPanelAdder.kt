@@ -43,6 +43,8 @@ class PaperdollUIPanelAdder: BaseEveryFrameCombatPlugin() {
     private val noHPColor = Color(200, 30, 30, 255)
     private val fullHPColor = Color(120, 230, 0, 255)
 
+    protected fun getPaperdollRotation(ship: ShipAPI): Float = ship.facing - 90f
+
     override fun advance(amount: Float, events: MutableList<InputEventAPI>?) {
         val engine = Global.getCombatEngine() ?: return
         val playerShip =  engine.playerShip ?: return
@@ -59,44 +61,60 @@ class PaperdollUIPanelAdder: BaseEveryFrameCombatPlugin() {
 
         shipInfo.CustomPanel(200f, 200f) { plugin ->
             anchorInBottomLeftOfParent()
-            val center = Vector2f(centerX, centerY)
 
             plugin.render { alpha ->
-                initRendering()
-
                 val ship = shipField.get(shipInfo) as? ShipAPI ?: return@render
-                val targetWidth = ( ship.hullSize.ordinal / 5f ) * 170f
+                if (!ship.isShipWithModules) return@render
+                val shipRunWithAll = ship.hullSpec.hasTag(TAG_ID)
+                if (!shipRunWithAll && ship.childModulesCopy.none { it.hullSpec.hasTag(TAG_ID) }) return@render
+
+                val hullSize = if (ship.isStationModule) ShipAPI.HullSize.CRUISER else ship.hullSize
+                val targetWidth = ( hullSize.ordinal / 5f ) * 170f
                 val moduleScaleFactor = min(targetWidth / max(ship.spriteAPI.width, ship.spriteAPI.height), 2f)
 
                 val shipSprite = ship.spriteAPI
-                val shipOffset = Vector2f(shipSprite.centerX - shipSprite.width/2, shipSprite.centerY - shipSprite.height/2).rotate(ship.facing - 90f)
-                val shipSpriteLocation = ship.location - shipOffset
+                val shipOffset = if (ship.visualBounds != null) Vector2f() else Vector2f(
+                    if (shipSprite.centerX != -1f) shipSprite.centerX - shipSprite.width / 2f else 0f,
+                    if (shipSprite.centerY != -1f) shipSprite.centerY - shipSprite.height / 2f else 0f
+                )
+
+                initRendering()
+                glPushMatrix()
+                glTranslatef(centerX, centerY, 0f)
+                glRotatef(getPaperdollRotation(ship), 0f, 0f, 1f)
+                glScalef(moduleScaleFactor, moduleScaleFactor, 1f)
 
                 for(module in ship.childModulesCopy){
                     if (module.hitpoints <= 0f) continue
-                    if(!runWithAll && !module.hullSpec.hasTag(TAG_ID)) continue
+                    if(!shipRunWithAll && !module.hullSpec.hasTag(TAG_ID)) continue
 
-                    val moduleSprite = module.spriteAPI
-                    val moduleOffset = Vector2f(moduleSprite.centerX - moduleSprite.width/2, moduleSprite.centerY - moduleSprite.height/2).rotate(module.facing - 90f)
-                    val moduleSpriteLocation = module.location - moduleOffset
-
-                    val offset = (shipSpriteLocation - moduleSpriteLocation).scale(moduleScaleFactor) as Vector2f
-                    val paperDollLocation = center - offset
+                    val localOffset = (module.location - ship.location).rotate(90f - ship.facing)
 
                     val armorHealthLevel = with(module.armorGrid) {
                         (armorAtCell(weakestArmorRegion()!!)!! + module.hitpoints) / (armorRating + module.maxHitpoints)
                     }
 
-                    val sprite = Global.getSettings().getSprite(module.hullSpec.spriteName).apply {
-                        angle = module.facing - 90f
-                        color = interpolateColorNicely(noHPColor, fullHPColor, armorHealthLevel)
-                        alphaMult = 0.75f * alpha
-                        setSize(width * moduleScaleFactor, height * moduleScaleFactor)
+                    val moduleSprite = module.spriteAPI
+                    val prevAngle = moduleSprite.angle
+                    val prevColor = moduleSprite.color
+                    val prevAlpha = moduleSprite.alphaMult
+                    val prevBlendSrc = moduleSprite.blendSrc
+                    val prevBlendDest = moduleSprite.blendDest
+                    try {
+                        moduleSprite.angle = module.facing - ship.facing
+                        moduleSprite.color = interpolateColorNicely(noHPColor, fullHPColor, armorHealthLevel)
+                        moduleSprite.alphaMult = 0.75f * alpha
+                        moduleSprite.setNormalBlend()
+                        moduleSprite.renderAtCenter(localOffset.x + shipOffset.x, localOffset.y + shipOffset.y)
+                    } finally {
+                        moduleSprite.angle = prevAngle
+                        moduleSprite.color = prevColor
+                        moduleSprite.alphaMult = prevAlpha
+                        moduleSprite.setBlendFunc(prevBlendSrc, prevBlendDest)
                     }
-
-                    sprite.renderAtCenter(paperDollLocation.x, paperDollLocation.y)
                 }
 
+                glPopMatrix()
                 glPopAttrib()
             }
         }
