@@ -590,6 +590,17 @@ public final class ActiveBounty {
     }
 
     /**
+     * Rounds large rewards to the nearest 100 for readability.
+     * <p>
+     * Rewards under 1000 are rounded to the nearest whole number instead.
+     */
+    private static float roundReward(double value) {
+        if (value <= 0) return 0f;
+        if (value < 1000) return Math.max(1L, Math.round(value));
+        return Math.round(value / 100.0) * 100L;
+    }
+
+    /**
      * Calculates and returns the number of credits that will be awarded upon completion, if any.
      * Includes any scaling factor.
      *
@@ -604,32 +615,29 @@ public final class ActiveBounty {
             return null;
         }
 
-        // Reward including the post-scaling multiplier, rounded to the nearest 100.
-        long postScaledRewardRoundedToNearest100 = Math.round((jobCreditReward * postScalingMultiplier) / 100.0) * 100;
+        float postScaledReward = roundReward(jobCreditReward * postScalingMultiplier);
 
         if (getSpec().job_credit_scaling <= 0 || getSpec().fleet_min_FP <= 0) {
             LOG.info(
                     String.format(
                             "Base reward of %sc for bounty '%s'. No reward scaling defined or no target min FP.",
-                            (float) postScaledRewardRoundedToNearest100,
+                            postScaledReward,
                             getKey()
                     )
             );
-            return (float) postScaledRewardRoundedToNearest100;
+            return postScaledReward;
         }
 
-        //Reward scaling is a mult applied to the size ratio between the player fleet and the min target fleet
+        // Reward scaling is a mult applied to the size ratio between the player fleet and the min target fleet
         float playerFleetScale = MagicCampaign.PlayerFleetSizeMultiplier(getSpec().fleet_min_FP) - 1;
-        // Math.max in case the scaling ends up negative, we don't want to subtract from the base reward.
 
         if (playerFleetScale > 0) {
             float bonusCreditsFromScaling = jobCreditReward * getSpec().job_credit_scaling * playerFleetScale;
-            float reward = Math.round((jobCreditReward + bonusCreditsFromScaling) * postScalingMultiplier);
-            float rewardRoundedToNearest100 = Math.round(reward / 100.0) * 100;
+            float scaledReward = roundReward((jobCreditReward + bonusCreditsFromScaling) * postScalingMultiplier);
             LOG.info(
                     String.format(
                             "Rounded reward of %sc for bounty '%s'. Base reward of %sc, scaled by %s (%s credit scaling, %s player fleet size mult)",
-                            rewardRoundedToNearest100,
+                            scaledReward,
                             getKey(),
                             jobCreditReward,
                             playerFleetScale + 1,
@@ -637,17 +645,17 @@ public final class ActiveBounty {
                             playerFleetScale
                     )
             );
-            return rewardRoundedToNearest100;
+            return scaledReward;
         } else {
             LOG.info(
                     String.format(
                             "Base reward of %sc for bounty '%s'. No scaling due to the player fleet being %s times as large as the minimum target fleet.",
-                            (float) postScaledRewardRoundedToNearest100,
+                            postScaledReward,
                             getKey(),
                             1 + playerFleetScale
                     )
             );
-            return (float) postScaledRewardRoundedToNearest100;
+            return postScaledReward;
         }
     }
 

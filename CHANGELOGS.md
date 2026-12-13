@@ -6,6 +6,7 @@ Version 1.6.4
 ### MagicBounty
 - Fixed neutralization bounties not giving their `job_item_reward` items when the target's flagship survived or retreated.
 - Fixed neutralization bounties giving their `job_item_reward` items when only the flagship was destroyed, before the bounty succeeded.
+- Bounty rewards under 1000 credits are no longer rounded to the nearest 100th to allow funny bounty credit reward numbers instead of defaulting to 0. This issue was exposed after fixing `$reward` showing the base reward instead of the scaled one.
 ### Miscellaneous
 - Fix possible crash on opening the fleet tab in a market when all submarkets were forbidden for the player to view.
 
