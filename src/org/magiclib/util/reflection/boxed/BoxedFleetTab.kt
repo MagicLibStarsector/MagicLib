@@ -74,7 +74,7 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * This will also call all registered post update callbacks after updating the contents. See [addPostUpdateFleetPanelCallback]
      * @return true if the fleetPanel existed and the update was requested, false if no fleetPanel right now (nothing was updated, no callbacks were called).
      */
-    fun updateFleetPanelContents(): Boolean {
+    fun tryUpdateFleetPanelContents(): Boolean {
         if (fleetPanel == null) return false
 
         fleetPanel!!.safeInvoke(METHOD_UPDATE_LIST_CONTENTS)
@@ -84,6 +84,15 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
         }
 
         return true
+    }
+
+    @Deprecated(
+        message = "Use tryUpdateFleetPanelContents() instead.",
+        replaceWith = ReplaceWith("tryUpdateFleetPanelContents()"),
+        level = DeprecationLevel.WARNING
+    )
+    fun updateFleetPanelContents() {
+        tryUpdateFleetPanelContents()
     }
 
     /**
