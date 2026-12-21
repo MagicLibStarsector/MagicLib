@@ -263,7 +263,7 @@ class SectorTaskScheduler : EveryFrameScript {
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
+         * Does not persist in save file, however this will persist as long as the game is not closed.
          */
         @JvmStatic
         @JvmOverloads
@@ -280,7 +280,7 @@ class SectorTaskScheduler : EveryFrameScript {
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
+         * Does not persist in save file, however this will persist as long as the game is not closed.
          */
         @JvmStatic
         @JvmOverloads
@@ -297,7 +297,7 @@ class SectorTaskScheduler : EveryFrameScript {
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
+         * Does not persist in save file, however this will persist as long as the game is not closed.
          */
         @JvmStatic
         @JvmOverloads
