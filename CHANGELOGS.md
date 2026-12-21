@@ -1,5 +1,7 @@
 Version 1.6.4
 ## For modders
+### MagicBounty
+- Active bounty creation is now logged.
 ### Miscellaneous
 - Added SectorTaskScheduler `performOnGameLoad`, `performBeforeGameSave` and `performAfterGameSave`.
 ## Bug Fixes
@@ -9,6 +11,7 @@ Version 1.6.4
 - Bounty rewards under 1000 credits are no longer rounded to the nearest 100th to allow funny bounty credit reward numbers instead of defaulting to 0. This issue was exposed after fixing `$reward` showing the base reward instead of the scaled one.
 ### Miscellaneous
 - Fix possible crash on opening the fleet tab in a market when all submarkets were forbidden for the player to view.
+- Fix module paperdoll alignment, rotation, and live sprite rendering. (by starficz)
 
 Version 1.6.3
 - Fix possible 'NoSuchMethodError' crash on `getTexture()`
