@@ -145,7 +145,7 @@ public class MagicBountyFleetEncounterContext extends FleetEncounterContext {
         } else {
             FleetMemberAPI bountyFlagship = null;
 
-            for (FleetMemberAPI member : getLoser().getFleetData().getMembersListCopy()) {
+            for (FleetMemberAPI member : bountyFleet.getFleetData().getMembersListCopy()) {
                 if (Objects.equals(member.getId(), bounty.getFlagshipId())) {
                     bountyFlagship = member;
                 }

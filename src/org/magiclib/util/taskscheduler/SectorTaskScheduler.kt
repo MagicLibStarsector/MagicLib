@@ -257,11 +257,13 @@ class SectorTaskScheduler : EveryFrameScript {
         /**
          * Runs [action] on [BaseModPlugin.onGameLoad].
          *
+         * Note: This runs at the end of MagicLib's `onGameLoad`, which executes before dependent mods' own `onGameLoad`.
+         *
          * If [repeat] is true, the task will be repeated on every game load.
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed.
+         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
          */
         @JvmStatic
         @JvmOverloads
@@ -278,7 +280,7 @@ class SectorTaskScheduler : EveryFrameScript {
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed.
+         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
          */
         @JvmStatic
         @JvmOverloads
@@ -295,7 +297,7 @@ class SectorTaskScheduler : EveryFrameScript {
          *
          * If [repeat] is false, the task will only run once.
          *
-         * Does not persist in save file, however this will persist as long as the game is not closed.
+         * Does not persist in save file, however this will persist as long as the game is not closed. Register in [BaseModPlugin.onApplicationLoad] to avoid registering duplicates on every load.
          */
         @JvmStatic
         @JvmOverloads

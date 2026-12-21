@@ -4,6 +4,7 @@ Version 1.6.4
 - Active bounty creation is now logged.
 ### Miscellaneous
 - Added SectorTaskScheduler `performOnGameLoad`, `performBeforeGameSave` and `performAfterGameSave`.
+- `BoxedFleetTab.fleetPanel` is now nullable (returns `null` when all submarkets are forbidden); added `tryUpdateFleetPanelContents()` and deprecated `updateFleetPanelContents()`.
 ## Bug Fixes
 ### MagicBounty
 - Fixed neutralization bounties not giving their `job_item_reward` items when the target's flagship survived or retreated.

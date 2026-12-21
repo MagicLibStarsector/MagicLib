@@ -233,7 +233,7 @@ public final class MagicBountyBattleListener implements FleetEventListener {
      */
     static boolean isFleetNeutralized(CampaignFleetAPI bountyFleet, ActiveBounty bounty) {
         float fpPostFight = bountyFleet.getFleetPoints();
-        return (fpPostFight / bounty.getInitialBountyFleetPoints()) <= (1f / 3f);
+        return fpPostFight * 3f <= bounty.getInitialBountyFleetPoints();
     }
 
     /**

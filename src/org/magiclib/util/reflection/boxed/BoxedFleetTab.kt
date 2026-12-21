@@ -57,9 +57,8 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
         }
     }
 
-    var _fleetPanel: UIPanelAPI? = null
     val fleetPanel: UIPanelAPI?
-        get() = _fleetPanel ?: (target.safeInvoke(METHOD_GET_FLEET_PANEL) as? UIPanelAPI)?.let { _fleetPanel = it; it }
+        get() = target.safeInvoke(METHOD_GET_FLEET_PANEL) as? UIPanelAPI
 
     /**
      * Returns the fleet data displayed in the fleet tab.
@@ -75,9 +74,9 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * @return true if the fleetPanel existed and the update was requested, false if no fleetPanel right now (nothing was updated, no callbacks were called).
      */
     fun tryUpdateFleetPanelContents(): Boolean {
-        if (fleetPanel == null) return false
+        val panel = fleetPanel ?: return false
 
-        fleetPanel!!.safeInvoke(METHOD_UPDATE_LIST_CONTENTS)
+        panel.safeInvoke(METHOD_UPDATE_LIST_CONTENTS)
 
         postUpdateFleetPanelCallbacks.toList().forEach {
             runCatching { it.invoke() }.onFailure { e -> Global.getLogger(this::class.java).error("Fleet panel callback failed", e) }
@@ -101,10 +100,9 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * This is the fleet member that the player has clicked on and is currently moving with their mouse.
      */
     fun getPickedUpMember(): FleetMemberAPI? {
-        if (fleetPanel == null)
-            return null
+        val panel = fleetPanel ?: return null
 
-        val clickAndDropHandler = fleetPanel!!.safeInvoke(METHOD_GET_CLICK_AND_DROP_HANDLER) ?: return null
+        val clickAndDropHandler = panel.safeInvoke(METHOD_GET_CLICK_AND_DROP_HANDLER) ?: return null
         return clickAndDropHandler.safeInvoke(METHOD_GET_PICKED_UP_MEMBER) as? FleetMemberAPI
     }
 
