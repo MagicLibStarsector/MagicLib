@@ -42,20 +42,33 @@ public class MagicBountyCampaignPlugin extends BaseCampaignPlugin {
     }
 
     /**
-     * Whether the player is interacting with a fleet whose flagship has an active bounty.
-     * Returns the bounty key if there is one.
+     * Returns the active bounty key if the target fleet's flagship has an active bounty, or if it is the fleet of an
+     * open neutralization bounty even after its flagship has been destroyed/disabled.
+     * Neutralization succeeds once the fleet is down to a third of its fleet points, so both the interaction dialog
+     * ({@link MagicBountyFleetEncounterContext}) and battle creation ({@link MagicBountyBattleCreationPlugin}) must
+     * still be picked for follow-up engagements.
      */
     @Nullable
     private static String getBountyKeyForInteractionTarget(SectorEntityToken interactionTarget) {
         Collection<ActiveBounty> bounties = MagicBountyCoordinator.getInstance().getActiveBounties().values();
 
         if (!bounties.isEmpty() && interactionTarget instanceof CampaignFleetAPI) {
+            CampaignFleetAPI fleet = (CampaignFleetAPI) interactionTarget;
+            FleetMemberAPI flagship = fleet.getFlagship();
+
             for (ActiveBounty bounty : bounties) {
-                if (bounty.getFlagshipId() != null) {
-                    FleetMemberAPI flagship = ((CampaignFleetAPI) interactionTarget).getFlagship();
-                    if (flagship != null && bounty.getFlagshipId().equals(flagship.getId())) {
-                        return bounty.getKey();
-                    }
+                if (flagship != null && bounty.getFlagshipId() != null && bounty.getFlagshipId().equals(flagship.getId())) {
+                    return bounty.getKey();
+                }
+            }
+
+            for (ActiveBounty bounty : bounties) {
+                MagicBountyLoader.JobType jobType = bounty.getSpec().job_type;
+                if (jobType != MagicBountyLoader.JobType.Neutralization && jobType != MagicBountyLoader.JobType.Neutralisation) continue;
+                if (bounty.getStage() != ActiveBounty.Stage.NotAccepted && bounty.getStage() != ActiveBounty.Stage.Accepted) continue;
+
+                if (fleet.hasTag(bounty.getKey())) {
+                    return bounty.getKey();
                 }
             }
         }

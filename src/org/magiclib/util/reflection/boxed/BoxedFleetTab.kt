@@ -51,32 +51,47 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
         private const val METHOD_GET_MODE = "getMode"
     }
 
-    val fleetPanel: UIPanelAPI = run {
+    init {
         check(target.getMethodsMatching(METHOD_GET_FLEET_PANEL).isNotEmpty()) {
             "${target::class.java.name} has no $METHOD_GET_FLEET_PANEL method, Is this not a fleet tab?"
         }
-        target.safeInvoke(METHOD_GET_FLEET_PANEL) as? UIPanelAPI
-            ?: error("$METHOD_GET_FLEET_PANEL did not return a UIPanelAPI")
     }
+
+    val fleetPanel: UIPanelAPI?
+        get() = target.safeInvoke(METHOD_GET_FLEET_PANEL) as? UIPanelAPI
 
     /**
      * Returns the fleet data displayed in the fleet tab.
      */
     fun getFleetData(): FleetDataAPI? {
-        return fleetPanel.safeInvoke(METHOD_GET_FLEET_DATA) as? FleetDataAPI
+        return fleetPanel?.safeInvoke(METHOD_GET_FLEET_DATA) as? FleetDataAPI
     }
 
     /**
      * Updates the fleet panel contents. This effectively refreshes the fleet panel, updating all displayed ships.
      *
      * This will also call all registered post update callbacks after updating the contents. See [addPostUpdateFleetPanelCallback]
+     * @return true if the fleetPanel existed and the update was requested, false if no fleetPanel right now (nothing was updated, no callbacks were called).
      */
-    fun updateFleetPanelContents() {
-        fleetPanel.safeInvoke(METHOD_UPDATE_LIST_CONTENTS)
+    fun tryUpdateFleetPanelContents(): Boolean {
+        val panel = fleetPanel ?: return false
+
+        panel.safeInvoke(METHOD_UPDATE_LIST_CONTENTS)
 
         postUpdateFleetPanelCallbacks.toList().forEach {
             runCatching { it.invoke() }.onFailure { e -> Global.getLogger(this::class.java).error("Fleet panel callback failed", e) }
         }
+
+        return true
+    }
+
+    @Deprecated(
+        message = "Use tryUpdateFleetPanelContents() instead.",
+        replaceWith = ReplaceWith("tryUpdateFleetPanelContents()"),
+        level = DeprecationLevel.WARNING
+    )
+    fun updateFleetPanelContents() {
+        tryUpdateFleetPanelContents()
     }
 
     /**
@@ -85,7 +100,9 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * This is the fleet member that the player has clicked on and is currently moving with their mouse.
      */
     fun getPickedUpMember(): FleetMemberAPI? {
-        val clickAndDropHandler = fleetPanel.safeInvoke(METHOD_GET_CLICK_AND_DROP_HANDLER) ?: return null
+        val panel = fleetPanel ?: return null
+
+        val clickAndDropHandler = panel.safeInvoke(METHOD_GET_CLICK_AND_DROP_HANDLER) ?: return null
         return clickAndDropHandler.safeInvoke(METHOD_GET_PICKED_UP_MEMBER) as? FleetMemberAPI
     }
 
@@ -93,7 +110,7 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * Gets the submarket currently open in the fleet tab, if any.
      */
     fun getSubmarket(): SubmarketAPI? {
-        return fleetPanel.safeInvoke(METHOD_GET_SUBMARKET) as? SubmarketAPI
+        return fleetPanel?.safeInvoke(METHOD_GET_SUBMARKET) as? SubmarketAPI
     }
 
     /**
@@ -129,7 +146,7 @@ class BoxedFleetTab private constructor(override val target: UIPanelAPI) : Boxed
      * plain fleet management, buying/selling at a market, storing/taking cargo from storage.
      */
     fun getMode(): Mode {
-        val mode = fleetPanel.safeInvoke(METHOD_GET_MODE) as? Enum<*> ?: return Mode.ERROR
+        val mode = fleetPanel?.safeInvoke(METHOD_GET_MODE) as? Enum<*> ?: return Mode.ERROR
         return when (mode.ordinal) {
             0 -> { // NORMAL
                 Mode.FLEET

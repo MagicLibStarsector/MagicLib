@@ -385,6 +385,9 @@ public final class MagicBountyCoordinator {
     }
 
     public ActiveBounty createActiveBounty(String bountyKey, MagicBountySpec spec) {
+        Global.getLogger(MagicBountyCoordinator.class).info(
+                String.format("Creating active bounty '%s' (\"%s\") from mod '%s'", spec.id, spec.job_name, spec.source_mod_id)
+        );
 
         SectorEntityToken suitableTargetLocation = null;
         CampaignFleetAPI fleet = null;

@@ -203,6 +203,8 @@ public class Magic_modPlugin extends BaseModPlugin {
         MagicPaintjobManager.onGameLoad();
 
         MemberMemoryManager.onGameLoad();
+
+        SectorTaskScheduler.Companion.onGameLoad$MagicLib(); // Should always be last
     }
 
     @Override
@@ -218,6 +220,8 @@ public class Magic_modPlugin extends BaseModPlugin {
         if(magicCampaignTrailPlugin != null)
             magicCampaignTrailPlugin.beforeGameSave();
         MemberMemoryManager.beforeGameSave();
+
+        SectorTaskScheduler.Companion.beforeGameSave$MagicLib(); // Should always be last
     }
 
     @Override
@@ -232,6 +236,8 @@ public class Magic_modPlugin extends BaseModPlugin {
         MagicPaintjobManager.afterGameSave();
         if(magicCampaignTrailPlugin != null)
             magicCampaignTrailPlugin.afterGameSave();
+
+        SectorTaskScheduler.Companion.afterGameSave$MagicLib(); // Should always be last
     }
 
     /**

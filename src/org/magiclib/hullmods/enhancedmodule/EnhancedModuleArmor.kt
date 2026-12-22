@@ -64,7 +64,9 @@ class EnhancedModuleArmor: BaseHullMod() {
 
                     if (module.variant.hasHullMod(HULL_MOD_ID) // Apply to module in specific
                         || module.hasTag(HULL_MOD_ID) // Apply to module in specific, without needing the hull-mod to be added.
-                        || parent.variant.hasHullMod(HULL_MOD_ID)) // Apply to all modules
+                        || parent.variant.hasHullMod(HULL_MOD_ID) // Apply to all modules
+                        || parent.hasTag(HULL_MOD_ID) // Apply to all modules, without needing the hull-mod to be added.
+                    )
                     {
                         module.addOcclusionTag(isArmor = true)
                         if (!occlusionOnly)

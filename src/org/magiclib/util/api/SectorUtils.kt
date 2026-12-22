@@ -19,12 +19,12 @@ import com.fs.starfarer.api.impl.campaign.procgen.Constellation
 fun CampaignUIAPI.getActualCurrentTab(): CoreUITabId? {
     val sector = Global.getSector() ?: return null
     if (!sector.isPaused) return null
-    if (this.currentInteractionDialog != null && this.currentInteractionDialog.interactionTarget != null) {
-        // Validate that we're not stuck in a ghost interaction dialog. (Happens when you escape out of a CoreUITab while in an interaction dialog. It reports that the player is still in that CoreUITab, which is false)
-        if (this.currentInteractionDialog.optionPanel != null && this.currentInteractionDialog.optionPanel.savedOptionList.isNotEmpty()) return null
-    }
 
-    return this.currentCoreTab
+    // Validate that we're not stuck in a ghost interaction dialog. (Happens when you escape out of a CoreUITab while in an interaction dialog. It reports that the player is still in that CoreUITab, which is false)
+    val dialog = currentInteractionDialog
+    if (dialog?.interactionTarget != null && dialog.optionPanel?.hasOptions() == true) return null
+
+    return currentCoreTab
 }
 
 /**

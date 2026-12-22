@@ -24,7 +24,7 @@ object MagicIncompatibleHullmods {
     @JvmStatic
     fun addIncompatibility(hullModId: String, incompatibleHullModId: String) {
         val incompatibleHullMod = Global.getSettings().getHullModSpec(incompatibleHullModId) ?: return
-        addIncompatibility(hullModId, incompatibleHullModId, "Incompatible with ${incompatibleHullMod.displayName}")
+        addIncompatibility(hullModId, incompatibleHullModId, MagicTxt.getString("incompatible_with", incompatibleHullMod.displayName))
     }
 
     /**

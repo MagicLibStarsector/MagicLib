@@ -566,7 +566,7 @@ open class MagicBountyInfo(val bountyKey: String, private val bountySpec: MagicB
                 givingFaction.color,
                 givingFaction.displayNameWithArticle
             )
-        } else if (reward != null) {
+        } else if (reward != null && reward != 0f) {
             val rewardText = Misc.getDGSCredits(reward)
             textTooltip.addPara(
                 MagicTxt.getString("mb_descAnonymousReward").format(rewardText),
