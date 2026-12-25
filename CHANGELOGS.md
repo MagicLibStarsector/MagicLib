@@ -1,3 +1,8 @@
+Version 1.6.5
+### For users
+### Miscellaneous
+- Optimized startup time
+
 Version 1.6.4
 ## For modders
 ### MagicBounty

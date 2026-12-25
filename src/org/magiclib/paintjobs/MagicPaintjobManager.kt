@@ -345,6 +345,7 @@ object MagicPaintjobManager {
 
         logger.info(weaponCsv)
 
+        val allWeaponIds = Global.getSettings().actuallyAllWeaponSpecs.mapTo(HashSet()) { it.weaponId }
         weaponCsv.forEach<JSONObject> { weaponPJEntry ->
             var id: String? = null
             runCatching {
@@ -365,7 +366,7 @@ object MagicPaintjobManager {
                     return@forEach
                 }
 
-                if (!Global.getSettings().actuallyAllWeaponSpecs.any { it.weaponId in weaponIds }) {
+                if (weaponIds.none { it in allWeaponIds }) {
                     logger.info("Weapon Paintjob with id: $id has no valid weaponId's, skipping.")
                     return@forEach
                 }

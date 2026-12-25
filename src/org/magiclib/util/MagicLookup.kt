@@ -167,11 +167,6 @@ object MagicLookup {
 
         enabledModIds = settings.modManager.enabledModsCopy.mapTo(HashSet()) { it.id }
 
-
-        if(MagicUserSettings.getBoolean(MagicVariables.MAGICLIB_ID, "magiclib_AssignMissingSourceMods", default = true))
-            assignHullSkinSourceMods()
-
-
         elementsByModId = ModContentCache(
             hulls = hullSpecsById.values,
             hullMods = hullModsById.values,

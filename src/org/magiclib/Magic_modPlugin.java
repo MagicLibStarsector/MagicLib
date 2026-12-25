@@ -8,6 +8,7 @@ import org.magiclib.paintjobs.appliers.MagicPaintjobCampaignApplier;
 import org.json.JSONException;
 import org.magiclib.util.MagicModVersions;
 import org.magiclib.campaign.MagicDeferredDHullRestore;
+import org.magiclib.util.internal.AssignHullSkinSourceMod;
 import org.magiclib.util.membermemory.MemberMemoryManager;
 import org.lwjgl.util.vector.Vector2f;
 import org.magiclib.achievements.MagicAchievementManager;
@@ -56,6 +57,9 @@ public class Magic_modPlugin extends BaseModPlugin {
                     + System.lineSeparator() + System.lineSeparator();
             throw new ClassNotFoundException(message);
         }
+
+        if(MagicUserSettings.getBoolean(MagicVariables.MAGICLIB_ID, "magiclib_AssignMissingSourceMods", true))
+            AssignHullSkinSourceMod.INSTANCE.assignHullSkinSourceMods(); // Must be before MagicLookup
 
         MagicLookup.INSTANCE.isSetup(); // Triggers MagicLookup's init on first access, which sets up MagicLookup.
 
@@ -119,6 +123,9 @@ public class Magic_modPlugin extends BaseModPlugin {
         MagicVariables.loadThemesBlacklist();
         MagicVariables.verbose = Global.getSettings().isDevMode();
         MagicVariables.bounty_test_mode = MagicSettings.getBoolean(MagicVariables.MAGICLIB_ID, "bounty_board_test_mode");
+
+        if(MagicUserSettings.getBoolean(MagicVariables.MAGICLIB_ID, "magiclib_AssignMissingSourceMods", true))
+            AssignHullSkinSourceMod.INSTANCE.assignHullSkinSourceMods(); // Must be before MagicLookup
 
         MagicLookup.INSTANCE.setup$MagicLib(); // Setup MagicLookup again for any changed specs if necessary.
     }
