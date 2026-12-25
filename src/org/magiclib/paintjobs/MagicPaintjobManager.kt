@@ -513,14 +513,16 @@ object MagicPaintjobManager {
     private val pendingUnlockNotifications = mutableSetOf<String>()
 
     @JvmStatic
-    fun unlockPaintjob(id: String) {
+    @JvmOverloads
+    fun unlockPaintjob(id: String, addPendingNotification: Boolean = true) {
         if (getPaintjob(id)?.isUnlockable != true) return
 
         // Already unlocked means it's already in the file, or it's unlocked automatically at every launch.
         // Saving reads and writes the file, so skip it. Mods call this on every game load.
         if (!unlockedPaintjobsInner.add(id)) return
 
-        pendingUnlockNotifications.add(id)
+        if (addPendingNotification)
+            pendingUnlockNotifications.add(id)
         saveUnlockedPaintJobs()
     }
 
