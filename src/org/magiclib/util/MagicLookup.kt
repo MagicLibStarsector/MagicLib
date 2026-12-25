@@ -157,7 +157,7 @@ object MagicLookup {
                 return@forEach
 
             val missingElements = it.findMissingElements(includeModules = false)
-            if(missingElements.hadMissing)
+            if(missingElements != null && missingElements.hadMissing)
                 missingElements.logIfHadMissing(Level.WARN)
         }
 

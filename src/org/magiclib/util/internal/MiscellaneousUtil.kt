@@ -5,7 +5,6 @@ import com.fs.starfarer.api.combat.*
 import com.fs.starfarer.api.util.Misc
 import org.apache.log4j.Level
 import org.magiclib.util.MagicLookup
-import org.magiclib.util.api.getNonHullSpecHullmods
 import java.awt.Color
 import java.awt.Point
 import kotlin.math.*
@@ -308,23 +307,6 @@ internal object MiscellaneousUtil {
         return weapons
     }
 
-    private data class VariantData(val variantId: String, val variant: ShipVariantAPI?)
-    private fun ShipVariantAPI.getModuleIdsAllowNull(): Map<String, VariantData> {
-        val modules = this.stationModules
-            ?.mapNotNull { (slot, variantId) ->
-                if (this.hullSpec.getWeaponSlot(slot)?.weaponType != WeaponAPI.WeaponType.STATION_MODULE) {
-                    Global.getLogger(this.javaClass).warn("Slot '$slot' of variantID '${this.hullVariantId}' of hullID '${this.hullSpec.hullId}' is not a station module despite a module being assigned to that slot?")
-                    return@mapNotNull null
-                }
-
-                val variant: ShipVariantAPI? = this.getModuleVariant(slot)
-                slot to VariantData(variantId, variant)
-            }
-            ?.toMap()
-            ?: emptyMap()
-
-        return modules
-    }
     internal data class MissingElements(
         val variantID: String,
         val missingWeapons: Map<String, String> = emptyMap(),
@@ -366,9 +348,11 @@ internal object MiscellaneousUtil {
     }
     /**
      * Returns a list of missing elements in this variant, sorted into categories.
+     *
+     * Returns null if no missing elements were found, purely for optimization reasons to avoid making a new MissingElements class. Yeah, I know this isn't very good design. This is an internal class, I'm being lazy. - Numan
      */
     @JvmStatic
-    internal fun ShipVariantAPI.findMissingElements(includeModules: Boolean = true): MissingElements {
+    internal fun ShipVariantAPI.findMissingElements(includeModules: Boolean = true): MissingElements? {
         val settings = Global.getSettings()
 
         val missingModules = mutableMapOf<String, String>()
@@ -376,26 +360,36 @@ internal object MiscellaneousUtil {
         val missingHullmods = mutableListOf<String>()
         val missingWeapons = mutableMapOf<String, String>()
 
-        val modules = if (includeModules) this.getModuleIdsAllowNull()
-        else emptyMap()
-
-        modules.forEach { (slotId, variant) ->
-            if (variant.variant == null) missingModules[slotId] = variant.variantId
-        }
-
-        (modules.values.mapNotNull { it.variant } + this).forEach { variant ->
-            variant.nonBuiltInWings.forEach { wingId ->
+        fun collectMissing(variant: ShipVariantAPI) {
+            for (wingId in variant.nonBuiltInWings) {
                 if (wingId.isNotEmpty() && settings.getFighterWingSpec(wingId) == null) missingWings.add(wingId)
             }
-            variant.getNonHullSpecHullmods().forEach { hullmodId ->
-                if (settings.getHullModSpec(hullmodId) == null) missingHullmods.add(hullmodId)
+            val builtInMods = variant.hullSpec.builtInMods
+            for (hullmodId in variant.hullMods) {
+                if (settings.getHullModSpec(hullmodId) == null && hullmodId !in builtInMods) missingHullmods.add(hullmodId)
             }
-            variant.getNonBuiltInWeaponsMap().forEach { (slot, weaponId) ->
-                if (MagicLookup.getWeaponSpec(weaponId) == null) missingWeapons[slot] = weaponId
+            for (slot in variant.nonBuiltInWeaponSlots) {
+                val weaponId = variant.getWeaponId(slot)
+                if (MagicLookup.getWeaponSpec(weaponId) == null) missingWeapons[slot] = weaponId // We use MagicLookup instead of SettingsAPI here because SettingsAPI throws an exception instead of returning null
             }
         }
 
-        return MissingElements(this.hullVariantId, missingWeapons, missingHullmods, missingWings, missingModules)
+        if (includeModules) {
+            stationModules?.forEach { (slotId, variantId) ->
+                if (hullSpec.getWeaponSlot(slotId)?.weaponType != WeaponAPI.WeaponType.STATION_MODULE) {
+                    Global.getLogger(this.javaClass).warn("Slot '$slotId' of variantID '$hullVariantId' of hullID '${hullSpec.hullId}' is not a station module despite a module being assigned to that slot?")
+                    return@forEach
+                }
+                val module: ShipVariantAPI? = getModuleVariant(slotId)
+                if (module == null) missingModules[slotId] = variantId else collectMissing(module)
+            }
+        }
+        collectMissing(this)
+
+        if (missingWeapons.isEmpty() && missingHullmods.isEmpty() && missingWings.isEmpty() && missingModules.isEmpty())
+            return null
+
+        return MissingElements(hullVariantId, missingWeapons, missingHullmods, missingWings, missingModules)
     }
 
     /**
