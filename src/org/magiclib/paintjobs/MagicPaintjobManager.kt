@@ -343,8 +343,6 @@ object MagicPaintjobManager {
             }.getOrNull()
         } ?: return newSpecs
 
-        logger.info(weaponCsv)
-
         val allWeaponIds = Global.getSettings().actuallyAllWeaponSpecs.mapTo(HashSet()) { it.weaponId }
         weaponCsv.forEach<JSONObject> { weaponPJEntry ->
             var id: String? = null
