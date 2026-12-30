@@ -217,7 +217,7 @@ fun ShipVariantAPI.createFleetMember(): FleetMemberAPI =
 /**
  * Checks whether this variant (and optionally its modules) references any specs (wings, hull-mods, weapons) that do not exist
  *
- * If member is created from a variant with missing specs, it will crash the game. This function can be used to check for this.
+ * If a member is created from a variant with missing specs, it will crash the game. This function can be used to check for this.
  *
  * @param includeModules also check module variants. Default `true`.
  */
