@@ -2,6 +2,7 @@ package org.magiclib.util;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -43,6 +44,37 @@ public class MagicStringMatcher {
                 if (distance > closestDistance) {
                     closestDistance = distance;
                     bestMatch = faction;
+                }
+            }
+        }
+
+        return bestMatch;
+    }
+
+    @Nullable
+    public static FactionSpecAPI findBestFactionSpecMatch(String name) {
+        name = name.toLowerCase();
+        FactionSpecAPI bestMatch = null;
+        double closestDistance = 0.9f;
+
+        // Check IDs first in case multiple factions share the same name
+        for (FactionSpecAPI spec : Global.getSettings().getAllFactionSpecs()) {
+            double distance = calcSimilarity(name, spec.getId().toLowerCase());
+            if (distance == 1.0) return spec;
+            if (distance > closestDistance) {
+                closestDistance = distance;
+                bestMatch = spec;
+            }
+        }
+
+        // Search again by name if no matching ID is found
+        if (bestMatch == null) {
+            for (FactionSpecAPI spec : Global.getSettings().getAllFactionSpecs()) {
+                double distance = calcSimilarity(name, spec.getDisplayName().toLowerCase());
+                if (distance == 1.0) return spec;
+                if (distance > closestDistance) {
+                    closestDistance = distance;
+                    bestMatch = spec;
                 }
             }
         }

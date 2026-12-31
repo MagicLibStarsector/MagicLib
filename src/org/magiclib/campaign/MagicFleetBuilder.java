@@ -530,10 +530,10 @@ public class MagicFleetBuilder {
 
         // I swear those sneaky officers are messing up the flagship tags
         if (MagicVariables.verbose) {
-            log.warn("Fleet flagship is " + newFleet.getFlagship().getHullId());
+            log.info("Fleet flagship is " + newFleet.getFlagship().getHullId());
             for (FleetMemberAPI m : newFleet.getMembersWithFightersCopy()) {
                 if (m.isFlagship()) {
-                    log.warn(m.getHullId() + " has the Flagship tag");
+                    log.info(m.getHullId() + " has the Flagship tag");
                 }
             }
         }
@@ -542,13 +542,13 @@ public class MagicFleetBuilder {
                 if (!m.isFlagship()) {
                     m.setFlagship(true);
                     if (MagicVariables.verbose) {
-                        log.warn("Adding flagship tag to " + m.getHullId());
+                        log.info("Adding flagship tag to " + m.getHullId());
                     }
                 }
             } else if (m.isFlagship()) {
                 m.setFlagship(false);
                 if (MagicVariables.verbose) {
-                    log.warn("Removing flagship tag from " + m.getHullId());
+                    log.info("Removing flagship tag from " + m.getHullId());
                 }
             }
         }
@@ -558,12 +558,12 @@ public class MagicFleetBuilder {
             newFleet.getFlagship().setCaptain(captain);
             newFleet.setCommander(flagship.getCaptain());
             if (MagicVariables.verbose) {
-                log.warn("Assigning " + captain.getNameString() + " to the Flagship");
+                log.info("Assigning " + captain.getNameString() + " to the Flagship");
             }
         } else {
             newFleet.getFlagship().setCaptain(newFleet.getCommander());
             if (MagicVariables.verbose) {
-                log.warn("Moving random commander to the Flagship");
+                log.info("Moving random commander to the Flagship");
             }
         }
 
@@ -637,7 +637,7 @@ public class MagicFleetBuilder {
         }
 
         if (MagicVariables.verbose) {
-            log.warn(fleetName + " creation completed.");
+            log.info(fleetName + " creation completed.");
         }
 
         return newFleet;

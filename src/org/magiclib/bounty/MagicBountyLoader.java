@@ -4,6 +4,7 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.ModSpecAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.FactionSpecAPI;
 import com.fs.starfarer.api.campaign.FleetAssignment;
 import com.fs.starfarer.api.characters.FullName;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -410,7 +411,7 @@ public class MagicBountyLoader {
             // fleet_faction
             if (MagicTxt.nullStringIfEmpty(this_bounty.fleet_faction) != null) {
                 String fleetFactionId = this_bounty.fleet_faction;
-                FactionAPI faction = MagicStringMatcher.findBestFactionMatch(fleetFactionId);
+                FactionSpecAPI faction = MagicStringMatcher.findBestFactionSpecMatch(fleetFactionId);
 
                 if (faction == null) {
                     //that faction couldn't be found, invalidating the bounty
@@ -428,7 +429,7 @@ public class MagicBountyLoader {
             // fleet_composition_faction
             if (MagicTxt.nullStringIfEmpty(this_bounty.fleet_composition_faction) != null) {
                 String compositionFactionId = this_bounty.fleet_composition_faction;
-                FactionAPI fleetCompositionFaction = MagicStringMatcher.findBestFactionMatch(compositionFactionId);
+                FactionSpecAPI fleetCompositionFaction = MagicStringMatcher.findBestFactionSpecMatch(compositionFactionId);
 
                 if (fleetCompositionFaction == null) {
                     //that faction couldn't be found, invalidating the bounty
@@ -443,7 +444,7 @@ public class MagicBountyLoader {
             // job_forFaction
             if (MagicTxt.nullStringIfEmpty(this_bounty.job_forFaction) != null) {
                 String job_forFactionId = this_bounty.job_forFaction;
-                FactionAPI job_forFaction = MagicStringMatcher.findBestFactionMatch(job_forFactionId);
+                FactionSpecAPI job_forFaction = MagicStringMatcher.findBestFactionSpecMatch(job_forFactionId);
 
                 if (job_forFaction == null) {
                     //that faction couldn't be found, invalidating the bounty
@@ -461,7 +462,7 @@ public class MagicBountyLoader {
 
                 for (int i = location_marketFactions.size() - 1; i >= 0; i--) {
                     String location_marketFactionId = location_marketFactions.get(i);
-                    FactionAPI location_marketFaction = MagicStringMatcher.findBestFactionMatch(location_marketFactionId);
+                    FactionSpecAPI location_marketFaction = MagicStringMatcher.findBestFactionSpecMatch(location_marketFactionId);
 
                     if (location_marketFaction == null) {
                         //that faction couldn't be found, invalidating the bounty
@@ -486,7 +487,7 @@ public class MagicBountyLoader {
                 if(!isAllWildcard) {
                     for (int i = trigger_marketFaction_any.size() - 1; i >= 0; i--) {
                         String trigger_marketFaction_anyId = trigger_marketFaction_any.get(i);
-                        FactionAPI trigger_marketFaction = MagicStringMatcher.findBestFactionMatch(trigger_marketFaction_anyId);
+                        FactionSpecAPI trigger_marketFaction = MagicStringMatcher.findBestFactionSpecMatch(trigger_marketFaction_anyId);
 
                         if (trigger_marketFaction == null) {
                             //that faction couldn't be found, invalidating the bounty
@@ -507,7 +508,7 @@ public class MagicBountyLoader {
 
                 for (int i = trigger_marketFaction_none.size() - 1; i >= 0; i--) {
                     String trigger_marketFaction_noneId = trigger_marketFaction_none.get(i);
-                    FactionAPI trigger_marketFaction = MagicStringMatcher.findBestFactionMatch(trigger_marketFaction_noneId);
+                    FactionSpecAPI trigger_marketFaction = MagicStringMatcher.findBestFactionSpecMatch(trigger_marketFaction_noneId);
 
                     if (trigger_marketFaction == null) {
                         //that faction couldn't be found, invalidating the bounty
@@ -526,7 +527,7 @@ public class MagicBountyLoader {
                 Map<String, Float> trigger_playerRelationship_atLeast = this_bounty.trigger_playerRelationship_atLeast;
                 Map<String, Float> validIDs = new HashMap<>();
                 for (String f : trigger_playerRelationship_atLeast.keySet()) {
-                    FactionAPI trigger_playerRelationship_faction = MagicStringMatcher.findBestFactionMatch(f);
+                    FactionSpecAPI trigger_playerRelationship_faction = MagicStringMatcher.findBestFactionSpecMatch(f);
 
                     if (trigger_playerRelationship_faction == null) {
                         //that faction couldn't be found, invalidating the bounty
@@ -548,7 +549,7 @@ public class MagicBountyLoader {
                 Map<String, Float> trigger_playerRelationship_atMost = this_bounty.trigger_playerRelationship_atMost;
                 Map<String, Float> validIDs = new HashMap<>();
                 for (String f : trigger_playerRelationship_atMost.keySet()) {
-                    FactionAPI trigger_playerRelationship_faction = MagicStringMatcher.findBestFactionMatch(f);
+                    FactionSpecAPI trigger_playerRelationship_faction = MagicStringMatcher.findBestFactionSpecMatch(f);
 
                     if (trigger_playerRelationship_faction == null) {
                         //that faction couldn't be found, invalidating the bounty
@@ -604,7 +605,8 @@ public class MagicBountyLoader {
                 return false;
             }
         } catch (Exception e) {
-            LOG.warn("Something went wrong when validating " + bountyId, e);
+            LOG.warn("Something went wrong when validating '" + bountyId + "' Bounty is INVALID!", e);
+            return false;
         }
 
         LOG.info(bountyId + " : VALID");

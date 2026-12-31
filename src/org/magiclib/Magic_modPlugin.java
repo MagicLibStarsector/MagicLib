@@ -47,6 +47,8 @@ public class Magic_modPlugin extends BaseModPlugin {
 
     @Override
     public void onApplicationLoad() throws ClassNotFoundException {
+        MagicVariables.verbose = Global.getSettings().isDevMode();
+
         data.scripts.Magic_modPlugin.onApplicationLoad();
 
         MagicSettings.loadModSettings();
@@ -85,7 +87,6 @@ public class Magic_modPlugin extends BaseModPlugin {
 
         //gather mod's system themes
         MagicVariables.loadThemesBlacklist();
-        MagicVariables.verbose = Global.getSettings().isDevMode();
         MagicVariables.bounty_test_mode = MagicSettings.getBoolean(MagicVariables.MAGICLIB_ID, "bounty_board_test_mode");
 
         MagicAchievementManager.getInstance().onApplicationLoad();
@@ -107,6 +108,8 @@ public class Magic_modPlugin extends BaseModPlugin {
 
     @Override
     public void onDevModeF8Reload() {
+        MagicVariables.verbose = Global.getSettings().isDevMode();
+
         data.scripts.Magic_modPlugin.onDevModeF8Reload();
 
         MagicSettings.loadModSettings();
@@ -121,7 +124,6 @@ public class Magic_modPlugin extends BaseModPlugin {
 
         //gather mod's system themes
         MagicVariables.loadThemesBlacklist();
-        MagicVariables.verbose = Global.getSettings().isDevMode();
         MagicVariables.bounty_test_mode = MagicSettings.getBoolean(MagicVariables.MAGICLIB_ID, "bounty_board_test_mode");
 
         if(MagicUserSettings.getBoolean(MagicVariables.MAGICLIB_ID, "magiclib_AssignMissingSourceMods", true))

@@ -1,6 +1,8 @@
 package org.magiclib.plugins;
 
+import com.fs.starfarer.api.GameState;
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.ModSpecAPI;
 import com.fs.starfarer.api.combat.BaseEveryFrameCombatPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEngineLayers;
@@ -50,7 +52,7 @@ public class MagicAutoTrails extends BaseEveryFrameCombatPlugin {
         fastProjLoc.clear();
         slowProjTrailIDs.clear();
         //reload the trails all the time in dev mode for easy testing :D
-        if (Global.getSettings().isDevMode()) {
+        if (Global.getSettings().isDevMode() && Global.getSettings().getCurrentState() != GameState.TITLE) {
             getTrailData();
         }
 //        this.engine = engine;
@@ -61,7 +63,7 @@ public class MagicAutoTrails extends BaseEveryFrameCombatPlugin {
 
         CombatEngineAPI engine = Global.getCombatEngine();
         if (
-//                engine == null || 
+//                engine == null ||
                 engine.isPaused()) {
             return;
         }
@@ -236,8 +238,7 @@ public class MagicAutoTrails extends BaseEveryFrameCombatPlugin {
         trailFiles.add("data/config/modFiles/magicTrail_data.csv");
 
         for (String path : trailFiles) {
-
-            if (MagicVariables.verbose) LOG.warn("Merging trails from " + path);
+            if (MagicVariables.verbose) LOG.info("Merging trails from " + path);
 
             //merge all the trail
             JSONArray trailData = new JSONArray();
@@ -252,8 +253,12 @@ public class MagicAutoTrails extends BaseEveryFrameCombatPlugin {
             }
 
             for (int i = 0; i < trailData.length(); i++) {
+                JSONObject row = null;
                 try {
-                    JSONObject row = trailData.getJSONObject(i);
+                    row = trailData.getJSONObject(i);
+
+                    if (row.getString("trail").isEmpty()) // Skip empty rows
+                        continue;
 
                     //check the blending first
                     int blend = GL_ONE_MINUS_SRC_ALPHA;
@@ -365,11 +370,29 @@ public class MagicAutoTrails extends BaseEveryFrameCombatPlugin {
                         );
                     }
                 } catch (JSONException ex) {
-                    if (MagicVariables.verbose) LOG.warn("Invalid line, skipping");
+                    if (MagicVariables.verbose) {
+                        String trailName = "Unknown Row";
+                        if (row != null)
+                            trailName = row.optString("trail", "Unknown Row");
+                        LOG.warn("Invalid line, skipping. From mod: '" + getSourceModName(row) + "' on trail '" + trailName + "'", ex);
+                    }
                 }
             }
 
         }
+    }
+
+    //This finds the enabled mod that a merged spreadsheet row was loaded from
+    private static String getSourceModName(JSONObject row) {
+        if (row == null) return "unknown";
+
+        String source = row.optString("fs_rowSource").replace('\\', '/');
+        for (ModSpecAPI mod : Global.getSettings().getModManager().getEnabledModsCopy()) {
+            if (source.contains("mods/" + mod.getDirName() + "/")) {
+                return mod.getName() + " [" + mod.getId() + "]";
+            }
+        }
+        return "unknown";
     }
 
     //public methods for those that do not want to use the CSV merging
